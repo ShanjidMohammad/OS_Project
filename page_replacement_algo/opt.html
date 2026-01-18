@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OPT | Page Replacement Simulator</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <div>
+        <a class="back-link" href="../index.html">← Back to Home</a>
+        <h1>OPT (Optimal) Simulator</h1>
+        <p class="subtitle">Replace the page that will be used farthest in the future (best theoretical).</p>
+      </div>
+      <div class="pill algo-pill">Algorithm: <b>OPT</b></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Controls</h2>
+        <p class="muted">Choose frames → Set reference length → Generate pages → Start simulation</p>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="frameCount">Number of Frames</label>
+          <select id="frameCount">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label for="refLen">Reference Length: <span id="refLenValue" class="speed-value">15</span></label>
+          <input id="refLen" type="number" min="1" max="200" value="15" />
+          <div class="speed-hint muted">Increase this to simulate more steps.</div>
+        </div>
+
+        <div class="control full-row">
+          <label>Reference String</label>
+          <div class="ref-box"><code id="refString">—</code></div>
+        </div>
+
+        <div class="control">
+          <label for="speedRange">Simulation Speed: <span id="speedValue" class="speed-value">650 ms</span></label>
+          <input id="speedRange" class="speed-range" type="range" min="100" max="1500" step="50" value="650" />
+          <div class="speed-hint muted">Lower = faster, Higher = slower</div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnGenerate" class="btn">Generate</button>
+          <button id="btnStart" class="btn btn-accent" disabled>Start</button>
+          <button id="btnReset" class="btn btn-ghost" disabled>Reset</button>
+        </div>
+
+        <div class="hint">Tip: Each reference column is highlighted as Hit or Miss during the run.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Simulation</h2>
+        <p class="muted">Table updates step-by-step</p>
+      </div>
+
+      <div class="sim-wrap">
+        <!-- Hit/Miss Graph -->
+        <div class="chart-wrap">
+          <div class="chart-head">
+            <h3 class="chart-title">Hit / Miss Graph</h3>
+            <p class="muted">Each bar shows whether that step was a hit (1) or miss (0).</p>
+          </div>
+          <div class="chart-canvas">
+            <canvas id="hmChart" height="120"></canvas>
+          </div>
+        </div>
+
+        <div id="tableWrap" class="table-wrap">
+          <div class="empty-state" id="emptyState">Generate reference string to see the table.</div>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="dot dot-hit"></span>Hit</span>
+          <span class="legend-item"><span class="dot dot-miss"></span>Miss (Fault)</span>
+        </div>
+
+        <div class="hm-row">
+          <div class="hm-box">
+            <div class="hm-title">Hit / Miss per step</div>
+            <div id="hmSteps" class="hm-steps">—</div>
+          </div>
+
+          <div class="hm-box">
+            <div class="hm-title">Live Counters</div>
+            <div class="counters">
+              <div class="counter"><span>Hit</span><b id="hitCount">0</b></div>
+              <div class="counter"><span>Miss</span><b id="missCount">0</b></div>
+              <div class="counter"><span>Faults</span><b id="faultCount">0</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steplog-wrap">
+          <div class="steplog-head">
+            <h3 class="steplog-title">Step Details</h3>
+            <p class="muted">Shows which steps were hits vs misses.</p>
+          </div>
+          <ol id="stepLog" class="step-log"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Result Summary</h2>
+        <p class="muted">After simulation ends</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card"><div class="summary-k">Frames</div><div class="summary-v" id="sumFrames">—</div></div>
+        <div class="summary-card"><div class="summary-k">Reference Length</div><div class="summary-v" id="sumLen">—</div></div>
+        <div class="summary-card"><div class="summary-k">Page Faults</div><div class="summary-v" id="sumFaults">—</div></div>
+        <div class="summary-card"><div class="summary-k">Hits</div><div class="summary-v" id="sumHits">—</div></div>
+        <div class="summary-card"><div class="summary-k">Misses</div><div class="summary-v" id="sumMisses">—</div></div>
+        <div class="summary-card"><div class="summary-k">Hit Ratio</div><div class="summary-v" id="sumHitRatio">—</div></div>
+        <div class="summary-card"><div class="summary-k">Miss Ratio</div><div class="summary-v" id="sumMissRatio">—</div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container"><p>OPT Simulator • HTML + CSS + JS</p></div></footer>
+  <script>window.ALGO="OPT";</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="simulator.js"></script>
+</body>
+</html>

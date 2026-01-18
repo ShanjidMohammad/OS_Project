@@ -1,0 +1,592 @@
+:root{
+  --bg: #0b1020;
+  --panel: #121a33;
+  --panel2:#0f1730;
+  --text:#e8ecff;
+  --muted:#b9c2ff;
+  --accent:#7aa2ff;
+  --border: rgba(255,255,255,0.10);
+  --shadow: 0 12px 30px rgba(0,0,0,0.35);
+}
+
+*{ box-sizing: border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+  background: radial-gradient(900px 450px at 20% 10%, rgba(122,162,255,0.25), transparent 60%),
+              radial-gradient(800px 400px at 90% 30%, rgba(140,255,205,0.18), transparent 55%),
+              var(--bg);
+  color: var(--text);
+}
+
+.container{
+  width: min(1100px, 92%);
+  margin: 0 auto;
+}
+
+.site-header{
+  padding: 48px 0 26px;
+}
+.site-header h1{
+  margin:0;
+  font-size: clamp(26px, 4vw, 42px);
+  letter-spacing: 0.2px;
+}
+.subtitle{
+  margin: 10px 0 0;
+  color: var(--muted);
+  max-width: 60ch;
+  line-height: 1.5;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 18px;
+  padding: 18px 0 34px;
+}
+
+.card{
+  grid-column: span 6;
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.card::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  background: radial-gradient(400px 200px at 20% 0%, rgba(122,162,255,0.28), transparent 60%);
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+
+.card:hover{
+  transform: translateY(-4px);
+  border-color: rgba(122,162,255,0.45);
+}
+.card:hover::before{ opacity: 1; }
+
+.card-icon{
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display:grid;
+  place-items:center;
+  background: rgba(122,162,255,0.14);
+  border: 1px solid rgba(122,162,255,0.22);
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+.card h2{
+  margin: 6px 0 6px;
+  font-size: 20px;
+}
+.card p{
+  margin: 0 0 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.card-cta{
+  display:inline-block;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.site-footer{
+  padding: 18px 0 34px;
+  color: rgba(232,236,255,0.75);
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.site-footer p{ margin: 0; }
+
+@media (max-width: 820px){
+  .card{ grid-column: span 12; }
+}
+/* -----------------------------
+   FIFO / Simulator Page Styles
+------------------------------*/
+
+.header-row{
+  display:flex;
+  justify-content: space-between;
+  align-items:flex-start;
+  gap: 14px;
+}
+
+.back-link{
+  display:inline-block;
+  text-decoration:none;
+  color: rgba(232,236,255,0.9);
+  padding: 6px 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.04);
+  margin-bottom: 10px;
+}
+.back-link:hover{
+  border-color: rgba(122,162,255,0.45);
+}
+
+.pill{
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: rgba(232,236,255,0.92);
+  white-space: nowrap;
+}
+
+.panel{
+  border: 1px solid rgba(255,255,255,0.10);
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.panel-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 12px;
+}
+.panel-head h2{
+  margin: 0;
+  font-size: 18px;
+}
+.muted{ color: rgba(232,236,255,0.70); margin: 0; }
+
+.controls{
+  display:grid;
+  grid-template-columns: 220px 1fr;
+  gap: 14px 18px;
+  align-items:end;
+}
+
+/* Some controls (like the reference string) should take the full row */
+.control.full-row{
+  grid-column: 1 / -1;
+}
+.control label{
+  display:block;
+  font-size: 13px;
+  color: rgba(232,236,255,0.80);
+  margin-bottom: 8px;
+}
+select{
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(15,23,48,0.55);
+  color: var(--text);
+  outline: none;
+}
+
+input[type="number"]{
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(15,23,48,0.55);
+  color: var(--text);
+  outline: none;
+}
+
+.ref-box{
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255,255,255,0.18);
+  background: rgba(15,23,48,0.45);
+  min-height: 42px;
+  display:flex;
+  align-items:center;
+  width: 100%;
+  overflow-x: auto;
+}
+.ref-box code{
+  color: rgba(232,236,255,0.92);
+  font-size: 14px;
+  line-height: 1.4;
+  /* keep the reference string in a single line; scroll if needed */
+  white-space: nowrap;
+}
+
+.btn-row{
+  grid-column: 1 / -1;
+  display:flex;
+  flex-wrap:wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+.btn{
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  font-weight: 700;
+  cursor:pointer;
+}
+.btn:hover{
+  border-color: rgba(122,162,255,0.45);
+}
+.btn:disabled{
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-accent{
+  border-color: rgba(122,162,255,0.55);
+  background: rgba(122,162,255,0.18);
+}
+.btn-ghost{
+  background: rgba(255,255,255,0.03);
+}
+
+.hint{
+  grid-column: 1 / -1;
+  color: rgba(232,236,255,0.68);
+  font-size: 13px;
+  padding-top: 4px;
+}
+
+.sim-wrap{
+  display:grid;
+  gap: 12px;
+}
+
+/* -----------------------------
+   Hit/Miss Graph
+------------------------------*/
+
+.chart-wrap{
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(15,23,48,0.35);
+  padding: 12px;
+}
+.chart-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.chart-title{
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+.chart-canvas{
+  height: 190px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(10,16,32,0.28);
+  padding: 8px;
+}
+
+.chart-canvas canvas{
+  display: block;
+}
+
+/* -----------------------------
+   Speed control
+------------------------------*/
+
+.speed-range{
+  width: 100%;
+}
+
+.speed-value{
+  font-weight: 900;
+}
+
+.speed-hint{
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.table-wrap{
+  overflow:auto;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(10,16,32,0.35);
+}
+
+.empty-state{
+  padding: 18px;
+  color: rgba(232,236,255,0.70);
+}
+
+.sim-table{
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+
+/* When reference length is large, shrink column widths so the table stays readable */
+.sim-table.compact-1{
+  min-width: 0;
+  table-layout: fixed;
+}
+.sim-table.compact-1 th,
+.sim-table.compact-1 td{
+  padding: 7px 6px;
+  font-size: 12px;
+}
+.sim-table.compact-1 thead th.ref-cell,
+.sim-table.compact-1 tbody td.frame-cell,
+.sim-table.compact-1 tbody td.hm-cell{
+  width: 30px;
+}
+
+.sim-table.compact-2{
+  min-width: 0;
+  table-layout: fixed;
+}
+.sim-table.compact-2 th,
+.sim-table.compact-2 td{
+  padding: 6px 4px;
+  font-size: 11px;
+}
+.sim-table.compact-2 thead th.ref-cell,
+.sim-table.compact-2 tbody td.frame-cell,
+.sim-table.compact-2 tbody td.hm-cell{
+  width: 24px;
+}
+.sim-table th,
+.sim-table td{
+  border: 1px solid rgba(255,255,255,0.10);
+  padding: 10px 10px;
+  text-align:center;
+  font-weight: 650;
+}
+.sim-table thead th{
+  position: sticky;
+  top: 0;
+  background: rgba(18,26,51,0.90);
+  backdrop-filter: blur(10px);
+  z-index: 2;
+}
+.corner{
+  text-align:left !important;
+  padding-left: 12px !important;
+  min-width: 72px;
+}
+.frame-label{
+  text-align:left !important;
+  padding-left: 12px !important;
+  background: rgba(18,26,51,0.60);
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.ref-cell{
+  color: rgba(232,236,255,0.95);
+}
+.frame-cell{
+  color: rgba(232,236,255,0.90);
+}
+.hm-cell{
+  font-weight: 900;
+}
+
+/* Hit/Miss highlighting (not the same as your photo colors) */
+.is-hit{
+  box-shadow: inset 0 -3px 0 rgba(140,255,205,0.60);
+  background: rgba(140,255,205,0.10) !important;
+}
+.is-miss{
+  box-shadow: inset 0 -3px 0 rgba(255,140,140,0.60);
+  background: rgba(255,140,140,0.10) !important;
+}
+.hm-hit{
+  background: rgba(140,255,205,0.10);
+}
+.hm-miss{
+  background: rgba(255,140,140,0.10);
+}
+
+.legend{
+  display:flex;
+  gap: 16px;
+  align-items:center;
+  flex-wrap: wrap;
+  color: rgba(232,236,255,0.80);
+  font-size: 13px;
+}
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap: 8px;
+}
+.dot{
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  display:inline-block;
+}
+.dot-hit{ background: rgba(140,255,205,0.80); }
+.dot-miss{ background: rgba(255,140,140,0.80); }
+
+.hm-row{
+  display:grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 12px;
+}
+
+/* -----------------------------
+   Step Details (Hit/Miss log)
+------------------------------*/
+
+.steplog-wrap{
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(15,23,48,0.35);
+  padding: 12px;
+}
+.steplog-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.steplog-title{
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+.step-log{
+  margin: 0;
+  padding-left: 18px;
+  display:grid;
+  gap: 8px;
+}
+.step-item{
+  list-style: decimal;
+  padding: 10px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.03);
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+.step-pill{
+  width: 34px;
+  height: 34px;
+}
+.step-text code{
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+}
+
+.hm-box{
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(15,23,48,0.35);
+  padding: 12px;
+}
+.hm-title{
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.hm-steps{
+  display:flex;
+  flex-wrap:wrap;
+  gap: 8px;
+  min-height: 36px;
+}
+.hm-badge{
+  width: 30px;
+  height: 30px;
+  border-radius: 12px;
+  display:grid;
+  place-items:center;
+  font-weight: 900;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+}
+.hm-badge-hit{
+  background: rgba(140,255,205,0.10);
+  border-color: rgba(140,255,205,0.28);
+}
+.hm-badge-miss{
+  background: rgba(255,140,140,0.10);
+  border-color: rgba(255,140,140,0.28);
+}
+
+.counters{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.counter{
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.04);
+  padding: 10px;
+  display:flex;
+  justify-content: space-between;
+  align-items:center;
+}
+.counter span{
+  color: rgba(232,236,255,0.75);
+  font-size: 13px;
+}
+.counter b{
+  font-size: 18px;
+}
+
+.summary-grid{
+  display:grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+}
+.summary-card{
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(15,23,48,0.35);
+  padding: 12px;
+}
+.summary-k{
+  color: rgba(232,236,255,0.70);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.summary-v{
+  font-size: 18px;
+  font-weight: 900;
+}
+
+@media (max-width: 980px){
+  .controls{ grid-template-columns: 1fr; }
+  .hm-row{ grid-template-columns: 1fr; }
+  .summary-grid{ grid-template-columns: repeat(2, 1fr); }
+}
+

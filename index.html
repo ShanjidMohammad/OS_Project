@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OS Project</title>
+    <link rel="stylesheet" href="page_replacement_algo/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="site-header">
+        <h1>OS Project</h1>
+        <p class="subtitle">
+          Choose a module below. Page Replacement has 4 simulations, and Deadlock includes detection + Banker's Algorithm based solution.
+        </p>
+      </header>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Page Replacement Algorithm</h2>
+            <p class="muted">FIFO, LRU, Optimal, Clock — with step-by-step simulation + Hit/Miss graph.</p>
+          </div>
+          <span class="pill">4 Algorithms</span>
+        </div>
+
+        <div class="grid" style="padding-top: 0;">
+          <a class="card" href="page_replacement_algo/fifo.html">
+            <div class="card-icon">🧱</div>
+            <h2>FIFO</h2>
+            <p>First-In-First-Out replacement with live steps and hit/miss visualization.</p>
+            <span class="card-cta">Open →</span>
+          </a>
+
+          <a class="card" href="page_replacement_algo/lru.html">
+            <div class="card-icon">🕒</div>
+            <h2>LRU</h2>
+            <p>Least Recently Used simulation with step log and adjustable speed.</p>
+            <span class="card-cta">Open →</span>
+          </a>
+
+          <a class="card" href="page_replacement_algo/opt.html">
+            <div class="card-icon">🎯</div>
+            <h2>Optimal</h2>
+            <p>Optimal replacement (future knowledge) for minimum page faults.</p>
+            <span class="card-cta">Open →</span>
+          </a>
+
+          <a class="card" href="page_replacement_algo/clock.html">
+            <div class="card-icon">🧭</div>
+            <h2>Clock</h2>
+            <p>Second-chance (Clock) algorithm with pointer visualization.</p>
+            <span class="card-cta">Open →</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Deadlock</h2>
+            <p class="muted">Deadlock detection and solution using Banker's Algorithm.</p>
+          </div>
+          <span class="pill">Detection + Solution</span>
+        </div>
+
+        <div class="grid" style="padding-top: 0;">
+          <a class="card" href="deadlock/bankers.html" style="grid-column: span 12;">
+            <div class="card-icon">🔒</div>
+            <h2>Deadlock Detection &amp; Solution (Banker's Algorithm)</h2>
+            <p>
+              Random generate Allocation/Max/Available, run detection step-by-step. If deadlock is detected,
+              click <b>Solution</b> to regenerate Available and resolve (safe sequence shown).
+            </p>
+            <span class="card-cta">Open →</span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Tip: You can adjust simulation speed inside each module.</p>
+      </footer>
+    </div>
+  </body>
+</html>

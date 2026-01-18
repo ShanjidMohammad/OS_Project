@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deadlock Detection & Solution (Banker's)</title>
+    <link rel="stylesheet" href="../page_replacement_algo/style.css" />
+    <style>
+      /* Make this page use (almost) full screen width */
+      .container{ width: 96%; max-width: none; }
+
+      .two-col{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+      .btn-row{ display:flex; gap: 10px; flex-wrap: wrap; }
+      button{
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(15,23,48,0.55);
+        color: var(--text);
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover{ border-color: rgba(122,162,255,0.45); }
+      button:disabled{ opacity: .55; cursor: not-allowed; }
+
+      .chip{ display:inline-flex; align-items:center; gap:8px; padding: 8px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); }
+      .chip b{ font-weight: 800; }
+
+      table{ width:100%; border-collapse: collapse; overflow:hidden; border-radius: 14px; }
+      th,td{ border: 1px solid rgba(255,255,255,0.10); padding: 8px 10px; text-align: center; }
+      th{ background: rgba(255,255,255,0.06); }
+      .twrap{ overflow:auto; border-radius: 16px; border: 1px solid rgba(255,255,255,0.10); }
+
+      .log{ max-height: 280px; overflow:auto; padding-right: 6px; }
+      .log-item{ padding: 10px 12px; border: 1px solid rgba(255,255,255,0.10); border-radius: 14px; background: rgba(255,255,255,0.03); margin-bottom: 10px; }
+      .log-item .small{ color: rgba(232,236,255,0.75); font-size: 13px; margin-top: 6px; }
+
+      .danger{ border-color: rgba(255,120,120,0.35) !important; }
+      .ok{ border-color: rgba(140,255,205,0.35) !important; }
+
+      .speed-wrap{ display:flex; align-items:center; gap: 10px; flex-wrap: wrap; }
+      input[type="range"]{ width: 220px; }
+
+      /* Animation UI */
+      .anim-wrap{ border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; padding: 12px; background: rgba(255,255,255,0.03); }
+      .lanes{ display:grid; gap: 10px; }
+      .lane-title{ font-size: 13px; color: rgba(232,236,255,0.75); margin: 0 0 6px; }
+      .lane{ display:flex; flex-wrap: wrap; gap: 10px; min-height: 58px; align-items: flex-start; }
+      .proc-card{
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(15,23,48,0.50);
+        border-radius: 14px;
+        padding: 10px 10px;
+        min-width: 78px;
+        display:flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: transform .22s ease, opacity .22s ease, border-color .22s ease, box-shadow .22s ease;
+        user-select: none;
+      }
+      .proc-card .pname{ font-weight: 900; letter-spacing: .2px; }
+      .proc-card .pmeta{ font-size: 12px; color: rgba(232,236,255,0.78); }
+      .proc-card.running{
+        transform: translateY(-8px) scale(1.02);
+        border-color: rgba(122,162,255,0.65);
+        box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+      }
+      .proc-card.done{
+        border-color: rgba(140,255,205,0.55);
+      }
+      .proc-card.stuck{
+        border-color: rgba(255,120,120,0.55);
+        opacity: 0.85;
+      }
+      .seqbar{ display:flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .seqchip{ padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); font-weight: 800; transform: translateY(6px); opacity: 0; animation: popIn .22s ease forwards; }
+      @keyframes popIn{ to{ transform: translateY(0); opacity: 1; } }
+
+      @media (max-width: 980px){
+        .two-col{ grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="site-header">
+        <a class="back-link" href="../index.html">← Back to Home</a>
+        <div class="header-row">
+          <div>
+            <h1>Deadlock Detection &amp; Solution</h1>
+      <p class="subtitle">Banker's Algorithm (Safety Check) for step-by-step detection and safe sequence. If a deadlock (unsafe state) is detected, click <b>Solution</b> to generate a new <b>Available</b> vector and show a possible safe run.</p>
+          </div>
+          <div class="pill" id="statusPill">Status: —</div>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Controls</h2>
+            <p class="muted">Random Generate → Start (step-by-step) → If deadlock is detected, click Solution.</p>
+          </div>
+          <div class="speed-wrap">
+            <span class="chip">Speed: <b id="speedLabel">650ms</b></span>
+            <input id="speed" type="range" min="100" max="1500" step="50" value="650" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnGenerate">Random Generate</button>
+          <button id="btnStart">Start</button>
+          <button id="btnStep" disabled>Step</button>
+          <button id="btnSolution">Solution</button>
+          <button id="btnReset">Reset</button>
+        </div>
+
+        <div style="margin-top: 12px; display:flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <span class="chip">Processes:
+            <b><input id="procCount" type="number" min="2" max="15" value="5" style="width:72px; padding:6px 8px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background: rgba(15,23,48,0.45); color: var(--text);" /></b>
+          </span>
+          <span class="chip">Generate:
+            <b>
+              <select id="genMode" style="padding:6px 8px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background: rgba(15,23,48,0.45); color: var(--text);">
+                <option value="mix" selected>Mix (Safe/Deadlock)</option>
+                <option value="safe">Safe Only</option>
+                <option value="deadlock">Deadlock Only</option>
+              </select>
+            </b>
+          </span>
+          <button id="btnApply" title="Apply process count">Apply</button>
+        </div>
+
+        <div style="margin-top: 14px; display:flex; gap: 10px; flex-wrap: wrap;">
+          <span class="chip">Processes: <b id="pCount">5</b></span>
+          <span class="chip">Resources: <b id="rCount">3</b></span>
+          <span class="chip">Available: <b id="availBadge">—</b></span>
+          <span class="chip">Safe Sequence: <b id="seqBadge">—</b></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Matrices</h2>
+        <p class="muted">Allocation, Max, Need (= Max − Allocation), and the Available vector.</p>
+          </div>
+          <span class="pill">P0..Pn-1, R0..Rm-1</span>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <h3 style="margin: 0 0 10px;">Allocation</h3>
+            <div class="twrap" id="allocWrap"></div>
+
+            <h3 style="margin: 16px 0 10px;">Max</h3>
+            <div class="twrap" id="maxWrap"></div>
+
+            <h3 style="margin: 16px 0 10px;">Need</h3>
+            <div class="twrap" id="needWrap"></div>
+          </div>
+
+          <div>
+            <h3 style="margin: 0 0 10px;">Step Log</h3>
+            <div class="anim-wrap" style="margin-bottom: 12px;">
+              <div class="lanes">
+                <div>
+                  <p class="lane-title">Pending</p>
+                  <div class="lane" id="pendingLane"></div>
+                </div>
+                <div>
+                  <p class="lane-title">Completed</p>
+                  <div class="lane" id="doneLane"></div>
+                </div>
+              </div>
+              <div class="seqbar" id="seqBar" aria-label="Safe sequence animation"></div>
+            </div>
+            <div class="log" id="log"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Note: The Solution button generates a new Available vector and reruns the safety check—if the state becomes safe, it shows the safe sequence; otherwise it shows that the state is still unsafe/deadlocked.</p>
+      </footer>
+    </div>
+
+    <script src="bankers.js"></script>
+  </body>
+</html>
